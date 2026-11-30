@@ -199,6 +199,7 @@ class Passage implements DocumentEtablissementInterface, DocumentSocieteInterfac
         $this->nettoyages = array();
         $this->applications = array();
         $this->imprime = false;
+        $this->postes = array();
     }
 
     public function getNbProduitsContrat($identifiant) {

@@ -7,6 +7,7 @@ use Sensio\Bundle\FrameworkExtraBundle\Configuration\ParamConverter;
 use Symfony\Bundle\FrameworkBundle\Controller\Controller;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use AppBundle\Document\Passage as Passage;
 use AppBundle\Document\Devis as Devis;
 use AppBundle\Document\Attachement;
@@ -402,12 +403,14 @@ class TourneeController extends Controller {
     }
 
     /**
-    * @Route("/tournee-technicien/planitor/suivi_infestation/{passageId}", name="planitor_suivi_infestation")
+    * @Route("/tournee-technicien/planitor/suivi_infestation/save/{passageId}", name="planitor_suivi_infestation_save")
     */
-    public function planitorSuiviInfestationAction(Request $request)
+    public function planitorSuiviInfestationSaveAction(Request $request)
     {
-        $postes = json_decode($request->getContent(), true);
-        $passageId = $request->get('passageId');
+        if (! $request->isMethod('POST')) {exit;}
+        $datas = json_decode($request->getContent(), true);
+        $postes = $datas['postes'];
+        $passageId = $datas['passageId'];
 
         $dm = $this->get('doctrine_mongodb')->getManager();
         $currentPassage = $dm->getRepository('AppBundle:Passage')->findOneById($passageId);
@@ -415,6 +418,26 @@ class TourneeController extends Controller {
         $currentPassage->setPostes($postes);
         $dm->flush();
         exit;
+    }
+
+    /**
+    * @Route("/tournee-technicien/planitor/suivi_infestation/send/{passageId}", name="planitor_suivi_infestation_send")
+    */
+    public function planitorSuiviInfestationSendAction(Request $request)
+    {
+        $passageId = $request->get('passageId');
+
+        $dm = $this->get('doctrine_mongodb')->getManager();
+        $currentPassage = $dm->getRepository('AppBundle:Passage')->findOneById($passageId);
+
+        $arrayToSend = array();
+        $arrayToSend['plans'] = [];
+        $arrayToSend['passageId'] = $passageId;
+        $arrayToSend['postes'] = $currentPassage->getPostes();
+
+        $response = new JsonResponse();
+        $response->setData($arrayToSend);
+        return $response;
     }
 
 }
