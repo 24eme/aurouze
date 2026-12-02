@@ -1,0 +1,19 @@
+{% set _menu_active = 'facture' %}
+{% extends 'base.html.twig' %}
+
+{% block title %}Factures{% endblock title %}
+
+    {% block body %}
+        <ol class="breadcrumb">
+            <li><a href="{{ path('facture') }}">Facture</a></li>
+        </ol>
+
+        {{ include('societe/choixForm.html.twig', {'urlTarget': path('facture_societe', {'id': '_id_'}), 'autofocus': true }) }}
+
+        {{ include('facture/navIndex.html.twig', { 'active': 'contrats' }) }}
+
+        <h3>Contrats en facturation manuelle dont les factures n'ont pas été générées</h3>
+
+        {{ include('contrat/contratTableau.html.twig', {'contrats': contratsAFacturer }) }}
+
+    {% endblock %}
