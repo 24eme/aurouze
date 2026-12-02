@@ -108,6 +108,25 @@ class FactureController extends Controller
     }
 
     /**
+     * @Route("/contrats", name="facture_contrats")
+     */
+    public function contratsAction(Request $request)
+    {
+        $contratManager = $this->get('contrat.manager');
+
+        $contrats = $contratManager->getRepository()->findBy(['facturationManuelle' => ['$eq' => true], 'statut' => ['$nin' => ['EN_ATTENTE_ACCEPTATION']], 'typeContrat' => ['$ne' => 'ANNULE']]);
+        $contratsAFacturer = [];
+        foreach($contrats as $contrat) {
+            $factures = $contratManager->getAllFactureForContrat($contrat);
+            if(count($factures)) {
+                continue;
+            }
+            $contratsAFacturer[] = $contrat;
+        }
+        return $this->render('facture/contrats.html.twig', compact('contratsAFacturer'));
+    }
+
+    /**
      * @Route("/societe/{societe}/creation-facture/{contratId}", name="facture_creation", defaults={"contratId" = "0"})
      * @ParamConverter("societe", class="AppBundle:Societe")
      */
@@ -142,6 +161,9 @@ class FactureController extends Controller
                 $factureLigne->setLibelle($contrat->getLibelleMouvement());
                 if($contrat->getTvaReduite()){
                   $factureLigne->setTauxTaxe(0.1);
+                }
+                if($contrat->getTvaAutoliquidation()){
+                  $factureLigne->setTauxTaxe(0);
                 }
             }
             $facture->addLigne($factureLigne);
