@@ -10,10 +10,12 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use AppBundle\Document\Passage as Passage;
 use AppBundle\Document\Devis as Devis;
+use AppBundle\Document\Plan as Plan;
 use AppBundle\Document\Attachement;
 use AppBundle\Type\PassageMobileType;
 use AppBundle\Type\DevisMobileType;
 use AppBundle\Type\AttachementTourneeType;
+use AppBundle\Tool\CalendarDateTool;
 
 class TourneeController extends Controller {
 
@@ -410,12 +412,26 @@ class TourneeController extends Controller {
         if (! $request->isMethod('POST')) {exit;}
         $datas = json_decode($request->getContent(), true);
         $postes = $datas['postes'];
-        $passageId = $datas['passageId'];
 
         $dm = $this->get('doctrine_mongodb')->getManager();
-        $currentPassage = $dm->getRepository('AppBundle:Passage')->findOneById($passageId);
+        $passageId = $datas['passageId'];
 
+        $currentPassage = $dm->getRepository('AppBundle:Passage')->findOneById($passageId);
         $currentPassage->setPostes($postes);
+
+        $datasPlan = $datas['plans'];
+        $plan = new Plan();
+        $plan->setEtablissement($currentPassage->getEtablissement());
+        $plan->setDateCreation(new \DateTime('now'));
+
+        foreach ($datasPlan as $datasEtage) {
+            $etageImage = new Attachement();
+            $etageImage->setBase64($datasEtage['image']);
+            $dm->persist($etageImage);
+            $plan->addEtage($etageImage, $datasEtage);
+        }
+        $dm->persist($plan);
+
         $dm->flush();
         exit;
     }
