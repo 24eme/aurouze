@@ -419,14 +419,15 @@ class TourneeController extends Controller {
         $currentPassage = $dm->getRepository('AppBundle:Passage')->findOneById($passageId);
         $currentPassage->setPostes($postes);
 
-        $datasPlan = $datas['plans'];
+        $datasPlan = $datas['plan'];
+
         $plan = new Plan();
         $plan->setEtablissement($currentPassage->getEtablissement());
         $plan->setDateCreation(new \DateTime('now'));
 
-        foreach ($datasPlan as $datasEtage) {
+        foreach ($datasPlan['etages'] as $datasEtage) {
             $etageImage = new Attachement();
-            $etageImage->setBase64($datasEtage['image']);
+            $etageImage->setBase64($datasEtage["image"]);
             $dm->persist($etageImage);
             $plan->addEtage($etageImage, $datasEtage);
         }
@@ -434,6 +435,42 @@ class TourneeController extends Controller {
 
         $dm->flush();
         exit;
+    }
+
+    public function getPlanDatas($etablissementId)
+    {
+        $plan = $this->get('plan.manager')->getLastPlan($etablissementId);
+
+        if (!$plan) {
+            return [];
+        }
+
+        $etages = [];
+        $imagePrincipale = null;
+
+        foreach ($plan->getEtages() as $etage) {
+            $image = $etage->getImage();
+            $base64 = $image ? $image->getBase64() : null;
+
+            if ($imagePrincipale === null && $base64) {
+                $imagePrincipale = $base64;
+            }
+
+            $etages[] = [
+                'label'  => $etage->getLabel(),
+                'bounds' => $etage->getBounds(),
+                'image'  => $base64,
+            ];
+        }
+
+        return [
+            'id'            => $plan->getId(),
+            'image'         => $imagePrincipale,
+            'dateCreation'  => $plan->getDateCreation()->format(\DateTimeInterface::ATOM),
+            'etablissement' => $plan->getEtablissement(),
+            'identifiant'   => $plan->getIdentifiant(),
+            'etages'        => $etages,
+        ];
     }
 
     /**
@@ -446,14 +483,18 @@ class TourneeController extends Controller {
         $dm = $this->get('doctrine_mongodb')->getManager();
         $currentPassage = $dm->getRepository('AppBundle:Passage')->findOneById($passageId);
 
-        $arrayToSend = array();
-        $arrayToSend['plans'] = $this->get('plan.manager')->getLastPlan($currentPassage->getEtablissement()->getId());
-        $arrayToSend['passageId'] = $passageId;
-        $arrayToSend['postes'] = $currentPassage->getPostes();
+        if (!$currentPassage) {
+            return new JsonResponse(['error' => 'Passage not found'], 404);
+        }
 
-        $response = new JsonResponse();
-        $response->setData($arrayToSend);
-        return $response;
+        $plan = $this->getPlanDatas($currentPassage->getEtablissement()->getId());
+
+        return new JsonResponse([
+            'plan'     => $plan ? [$plan] : [],
+            'passageId' => $passageId,
+            'postes'    => $currentPassage->getPostes(),
+        ]);
+
     }
 
 }

@@ -18,11 +18,12 @@ class PlanRepository extends BaseRepository {
 
     public function findLast($etablissementId)
     {
-        return $this->createQueryBuilder()
+        $plan = $this->createQueryBuilder()
             ->field('etablissement')->equals($etablissementId)
             ->sort(['dateCreation' => 'DESC'])
-            ->getQuery()
-            ->getSingleResult();
+            ->getQuery();
+
+        return $plan->getSingleResult();
     }
 
     public function findByQuery($q)
