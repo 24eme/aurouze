@@ -98,7 +98,7 @@ class Plan {
      */
     public function setEtablissement(\AppBundle\Document\Etablissement $etablissement)
     {
-        $this->etablissement = $etablissement;
+        $this->etablissement = $etablissement->getId();
         return $this;
     }
 

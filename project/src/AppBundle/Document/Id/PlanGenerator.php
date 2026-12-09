@@ -13,7 +13,7 @@ class PlanGenerator extends AbstractIdGenerator
         $className = get_class($document);
         $db = $dm->getDocumentDatabase($className);
 
-        $query = array('_id' => $document->getEtablissement()->getId());
+        $query = array('_id' => $document->getEtablissement());
 
         $command = array();
         $command['findandmodify'] = "Etablissement";
@@ -22,7 +22,7 @@ class PlanGenerator extends AbstractIdGenerator
         $command['new'] = true;
         $result = $db->command($command);
 
-        $document->setIdentifiant(sprintf("%s-%s", $document->getEtablissement()->getIdentifiant(), $document->getDateCreation()->format('Ymd')));
+        $document->setIdentifiant(sprintf("%s-%s", substr($document->getEtablissement(), strlen("ETABLISSEMENT-")), $document->getDateCreation()->format('Ymd')));
 
         $id = sprintf("%s-%s", "PLAN", $document->getIdentifiant());
 

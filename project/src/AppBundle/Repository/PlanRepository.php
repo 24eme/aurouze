@@ -10,18 +10,19 @@ use AppBundle\Repository\BaseRepository;
 
 class PlanRepository extends BaseRepository {
 
-    public function findByEtablissement($etablissement) {
+    public function findByEtablissement($etablissementId) {
         return $this->createQueryBuilder()
-                    ->field('etablissement')->equals($etablissement->getId())
+                    ->field('etablissement')->equals($etablissementId->getId())
                     ->getQuery()->execute();
     }
 
-    public function findLast() {
+    public function findLast($etablissementId)
+    {
         return $this->createQueryBuilder()
-                    ->field('etablissement')->prime(true)
-                    ->sort(['dateCreation' => 'DESC'])
-                    ->limit(100)
-                ->getQuery()->execute();
+            ->field('etablissement')->equals($etablissementId)
+            ->sort(['dateCreation' => 'DESC'])
+            ->getQuery()
+            ->getSingleResult();
     }
 
     public function findByQuery($q)

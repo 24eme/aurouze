@@ -447,7 +447,7 @@ class TourneeController extends Controller {
         $currentPassage = $dm->getRepository('AppBundle:Passage')->findOneById($passageId);
 
         $arrayToSend = array();
-        $arrayToSend['plans'] = [];
+        $arrayToSend['plans'] = $this->get('plan.manager')->getLastPlan($currentPassage->getEtablissement()->getId());
         $arrayToSend['passageId'] = $passageId;
         $arrayToSend['postes'] = $currentPassage->getPostes();
 
