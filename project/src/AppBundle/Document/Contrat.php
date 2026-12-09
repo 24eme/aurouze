@@ -1965,6 +1965,10 @@ class Contrat implements DocumentSocieteInterface, DocumentFacturableInterface {
 
         if(is_null($this->frequencePaiement)) return "N.C.";
 
+        if (array_key_exists($this->frequencePaiement, ContratManager::$frequences) === false) {
+          return "Fréquence de paiement inconnue : ".$this->frequencePaiement;
+        }
+
         return ContratManager::$frequences[$this->frequencePaiement];
     }
 
