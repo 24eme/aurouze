@@ -136,4 +136,12 @@ class Plan {
         return $this->identifiant;
     }
 
+    /**
+    * Get _id
+    *
+    */
+    public function getId() {
+        return $this->id;
+    }
+
 }
