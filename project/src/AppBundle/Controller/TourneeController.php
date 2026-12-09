@@ -405,7 +405,7 @@ class TourneeController extends Controller {
     }
 
     /**
-    * @Route("/tournee-technicien/planitor/suivi_infestation/save/{passageId}", name="planitor_suivi_infestation_save")
+    * @Route("/tournee-technicien/planitor/suivi_infestation/save_in_tournee/{passageId}", name="planitor_suivi_infestation_save")
     */
     public function planitorSuiviInfestationSaveAction(Request $request)
     {
@@ -437,7 +437,7 @@ class TourneeController extends Controller {
     }
 
     /**
-    * @Route("/tournee-technicien/planitor/suivi_infestation/send/{passageId}", name="planitor_suivi_infestation_send")
+    * @Route("/tournee-technicien/planitor/suivi_infestation/get_in_app/{passageId}", name="planitor_suivi_infestation_send")
     */
     public function planitorSuiviInfestationSendAction(Request $request)
     {
