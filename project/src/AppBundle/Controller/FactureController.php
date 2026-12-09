@@ -108,6 +108,25 @@ class FactureController extends Controller
     }
 
     /**
+     * @Route("/contrats", name="facture_contrats")
+     */
+    public function contratsAction(Request $request)
+    {
+        $contratManager = $this->get('contrat.manager');
+
+        $contrats = $contratManager->getRepository()->findBy(['facturationManuelle' => ['$eq' => true], 'statut' => ['$nin' => ['EN_ATTENTE_ACCEPTATION']], 'typeContrat' => ['$ne' => 'ANNULE']]);
+        $contratsAFacturer = [];
+        foreach($contrats as $contrat) {
+            $factures = $contratManager->getAllFactureForContrat($contrat);
+            if(count($factures)) {
+                continue;
+            }
+            $contratsAFacturer[] = $contrat;
+        }
+        return $this->render('facture/contrats.html.twig', compact('contratsAFacturer'));
+    }
+
+    /**
      * @Route("/societe/{societe}/creation-facture/{contratId}", name="facture_creation", defaults={"contratId" = "0"})
      * @ParamConverter("societe", class="AppBundle:Societe")
      */
@@ -142,6 +161,9 @@ class FactureController extends Controller
                 $factureLigne->setLibelle($contrat->getLibelleMouvement());
                 if($contrat->getTvaReduite()){
                   $factureLigne->setTauxTaxe(0.1);
+                }
+                if($contrat->getTvaAutoliquidation()){
+                  $factureLigne->setTauxTaxe(0);
                 }
             }
             $facture->addLigne($factureLigne);
@@ -287,7 +309,7 @@ class FactureController extends Controller
             if($facture->isDevis()){
                 $hasDevis = true;
             }
-            if (!$facture->isDevis() && !($facture->isPaye() || $facture->isAvoir() || $facture->isRedressee()) && !$facture->getNumeroFacture()) {
+            if ($facture->isFacturePrevisionnel()) {
                 $facturesPrevisionnel[] = $facture;
             }
             if($facture->getMesPaiements() and $facture->getPayeeAvecTropPercu()){
@@ -673,7 +695,7 @@ class FactureController extends Controller
          * @Route("/facture/export-detailca", name="detailca_export")
          */
     	public function exportDetailCaAction(Request $request) {
-            ini_set('memory_limit', '256M');
+            ini_set('memory_limit', '-1');
         	// $response = new StreamedResponse();
         	$formRequest = $request->request->get('form');
             $commercial = (isset($formRequest['commercial']) && $formRequest['commercial'] && ($formRequest['commercial']!= ""))?

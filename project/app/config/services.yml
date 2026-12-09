@@ -139,3 +139,7 @@ services:
     contrat.signature_api:
         class: AppBundle\Tool\SignatureAPITool
         arguments: ['%signature_contrat_api.url%']
+
+    plan.manager:
+        class: AppBundle\Manager\PlanManager
+        arguments: [@doctrine_mongodb.odm.default_document_manager]

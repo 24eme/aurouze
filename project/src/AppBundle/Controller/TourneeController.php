@@ -7,12 +7,15 @@ use Sensio\Bundle\FrameworkExtraBundle\Configuration\ParamConverter;
 use Symfony\Bundle\FrameworkBundle\Controller\Controller;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use AppBundle\Document\Passage as Passage;
 use AppBundle\Document\Devis as Devis;
+use AppBundle\Document\Plan as Plan;
 use AppBundle\Document\Attachement;
 use AppBundle\Type\PassageMobileType;
 use AppBundle\Type\DevisMobileType;
 use AppBundle\Type\AttachementTourneeType;
+use AppBundle\Tool\CalendarDateTool;
 
 class TourneeController extends Controller {
 
@@ -399,6 +402,58 @@ class TourneeController extends Controller {
 
     private function getVersionManifest($technicien,$date){
       return $this->get('passage.manager')->getRepository()->findLastDateModificationPassagesForTechnicien($technicien,$date);
+    }
+
+    /**
+    * @Route("/tournee-technicien/planitor/suivi_infestation/save/{passageId}", name="planitor_suivi_infestation_save")
+    */
+    public function planitorSuiviInfestationSaveAction(Request $request)
+    {
+        if (! $request->isMethod('POST')) {exit;}
+        $datas = json_decode($request->getContent(), true);
+        $postes = $datas['postes'];
+
+        $dm = $this->get('doctrine_mongodb')->getManager();
+        $passageId = $datas['passageId'];
+
+        $currentPassage = $dm->getRepository('AppBundle:Passage')->findOneById($passageId);
+        $currentPassage->setPostes($postes);
+
+        $datasPlan = $datas['plans'];
+        $plan = new Plan();
+        $plan->setEtablissement($currentPassage->getEtablissement());
+        $plan->setDateCreation(new \DateTime('now'));
+
+        foreach ($datasPlan as $datasEtage) {
+            $etageImage = new Attachement();
+            $etageImage->setBase64($datasEtage['image']);
+            $dm->persist($etageImage);
+            $plan->addEtage($etageImage, $datasEtage);
+        }
+        $dm->persist($plan);
+
+        $dm->flush();
+        exit;
+    }
+
+    /**
+    * @Route("/tournee-technicien/planitor/suivi_infestation/send/{passageId}", name="planitor_suivi_infestation_send")
+    */
+    public function planitorSuiviInfestationSendAction(Request $request)
+    {
+        $passageId = $request->get('passageId');
+
+        $dm = $this->get('doctrine_mongodb')->getManager();
+        $currentPassage = $dm->getRepository('AppBundle:Passage')->findOneById($passageId);
+
+        $arrayToSend = array();
+        $arrayToSend['plans'] = $this->get('plan.manager')->getLastPlan($currentPassage->getEtablissement()->getId());
+        $arrayToSend['passageId'] = $passageId;
+        $arrayToSend['postes'] = $currentPassage->getPostes();
+
+        $response = new JsonResponse();
+        $response->setData($arrayToSend);
+        return $response;
     }
 
 }

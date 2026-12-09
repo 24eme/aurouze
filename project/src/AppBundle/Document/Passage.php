@@ -183,7 +183,10 @@ class Passage implements DocumentEtablissementInterface, DocumentSocieteInterfac
      */
     protected $tauxTaxeHorsContrat;
 
-
+    /**
+    * @MongoDB\Field(type="collection")
+    */
+    protected $postes;
 
 
     public function __construct() {
@@ -196,6 +199,7 @@ class Passage implements DocumentEtablissementInterface, DocumentSocieteInterfac
         $this->nettoyages = array();
         $this->applications = array();
         $this->imprime = false;
+        $this->postes = array();
     }
 
     public function getNbProduitsContrat($identifiant) {
@@ -457,6 +461,10 @@ class Passage implements DocumentEtablissementInterface, DocumentSocieteInterfac
      * @return boolean $mouvementDeclenchable
      */
     public function getMouvementDeclenchable() {
+        if($this->getContrat()->getFacturationManuelle()) {
+            return false;
+        }
+
         return $this->mouvement_declenchable;
     }
 
@@ -1300,6 +1308,26 @@ class Passage implements DocumentEtablissementInterface, DocumentSocieteInterfac
     public function getTauxTaxeHorsContrat()
     {
         return $this->tauxTaxeHorsContrat;
+    }
+
+    /**
+     * Set postes
+     *
+     * @param collection $postes
+     * @return self
+     */
+    public function setPostes($postes) {
+        $this->postes = $postes;
+        return $this;
+    }
+
+    /**
+     * Get postes
+     *
+     * @return collection $postes
+     */
+    public function getPostes() {
+        return $this->postes;
     }
 
 }
