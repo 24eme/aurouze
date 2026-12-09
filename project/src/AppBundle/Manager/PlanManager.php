@@ -17,4 +17,8 @@ class PlanManager {
         return $this->dm->getRepository('AppBundle:Plan');
     }
 
+    public function getLastPlan($etablissementId) {
+        return $this->getRepository()->findLast($etablissementId);
+    }
+
 }
