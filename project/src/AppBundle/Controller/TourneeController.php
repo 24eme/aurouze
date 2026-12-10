@@ -421,6 +421,10 @@ class TourneeController extends Controller {
 
         $datasPlan = $datas['plan'];
 
+        if ($plan = $dm->getRepository('AppBundle:Plan')->findOneById($datasPlan['id'])) {
+            $dm->remove($plan);
+            $dm->flush();
+        }
         $plan = new Plan();
         $plan->setEtablissement($currentPassage->getEtablissement());
         $plan->setDateCreation(new \DateTime('now'));
