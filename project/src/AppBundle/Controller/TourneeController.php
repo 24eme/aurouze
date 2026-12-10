@@ -492,6 +492,7 @@ class TourneeController extends Controller {
         return new JsonResponse([
             'plan'     => $plan ? [$plan] : [],
             'passageId' => $passageId,
+            'etablissementRS' => $currentPassage->getEtablissement()->getRaisonSociale(),
             'postes'    => $currentPassage->getPostes(),
         ]);
 
