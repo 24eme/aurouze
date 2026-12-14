@@ -497,6 +497,8 @@ class TourneeController extends Controller {
             'plan'     => $plan ? [$plan] : [],
             'passageId' => $passageId,
             'raisonSociale' => $currentPassage->getEtablissement()->getRaisonSociale(),
+            'adresse' => $currentPassage->getEtablissement()->getAdresseComplete(),
+            'nomenclature' => $currentPassage->getContrat()->getNomenclature(),
             'postes'    => $currentPassage->getPostes(),
         ]);
 
