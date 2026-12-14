@@ -411,31 +411,32 @@ class TourneeController extends Controller {
     {
         if (! $request->isMethod('POST')) {exit;}
         $datas = json_decode($request->getContent(), true);
-        $postes = $datas['postes'];
+        foreach ($datas as $index => $datasPassage) {
+            $passageId = $datasPassage[0]['passageId'];
+            $postes = $datasPassage[0]['postes'];
+            $datasPlan = $datasPassage[0]['plan'];
 
-        $dm = $this->get('doctrine_mongodb')->getManager();
-        $passageId = $datas['passageId'];
+            $dm = $this->get('doctrine_mongodb')->getManager();
 
-        $currentPassage = $dm->getRepository('AppBundle:Passage')->findOneById($passageId);
-        $currentPassage->setPostes($postes);
+            $currentPassage = $dm->getRepository('AppBundle:Passage')->findOneById($passageId);
+            $currentPassage->setPostes($postes);
 
-        $datasPlan = $datas['plan'];
+            if ($plan = $dm->getRepository('AppBundle:Plan')->findOneById($datasPlan[0]['id'])) {
+                $dm->remove($plan);
+                $dm->flush();
+            }
+            $plan = new Plan();
+            $plan->setEtablissement($currentPassage->getEtablissement());
+            $plan->setDateCreation(new \DateTime('now'));
 
-        if ($plan = $dm->getRepository('AppBundle:Plan')->findOneById($datasPlan['id'])) {
-            $dm->remove($plan);
-            $dm->flush();
+            foreach ($datasPlan[0]['etages'] as $datasEtage) {
+                $etageImage = new Attachement();
+                $etageImage->setBase64($datasEtage["image"]);
+                $dm->persist($etageImage);
+                $plan->addEtage($etageImage, $datasEtage);
+            }
+            $dm->persist($plan);
         }
-        $plan = new Plan();
-        $plan->setEtablissement($currentPassage->getEtablissement());
-        $plan->setDateCreation(new \DateTime('now'));
-
-        foreach ($datasPlan['etages'] as $datasEtage) {
-            $etageImage = new Attachement();
-            $etageImage->setBase64($datasEtage["image"]);
-            $dm->persist($etageImage);
-            $plan->addEtage($etageImage, $datasEtage);
-        }
-        $dm->persist($plan);
 
         $dm->flush();
         exit;
