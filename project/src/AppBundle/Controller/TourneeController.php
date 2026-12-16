@@ -471,7 +471,7 @@ class TourneeController extends Controller {
         return [
             'id'            => $plan->getId(),
             'image'         => $imagePrincipale,
-            'dateCreation'  => $plan->getDateCreation()->format(\DateTimeInterface::ATOM),
+            'dateCreation'  => $plan->getDateCreation()->format('Y-m-d\TH:i:sP'),
             'etablissement' => $plan->getEtablissement(),
             'identifiant'   => $plan->getIdentifiant(),
             'etages'        => $etages,
