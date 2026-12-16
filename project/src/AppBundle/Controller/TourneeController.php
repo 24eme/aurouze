@@ -487,6 +487,10 @@ class TourneeController extends Controller {
 
         $dm = $this->get('doctrine_mongodb')->getManager();
         $currentPassage = $dm->getRepository('AppBundle:Passage')->findOneById($passageId);
+        $previousPassage = $currentPassage->getPrevious();
+        if(!$currentPassage->getPostes() && $previousPassage) {
+            $currentPassage->loadFromPassage($previousPassage);
+        }
 
         if (!$currentPassage) {
             return new JsonResponse(['error' => 'Passage not found'], 404);

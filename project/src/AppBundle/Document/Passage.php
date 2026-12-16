@@ -1321,6 +1321,39 @@ class Passage implements DocumentEtablissementInterface, DocumentSocieteInterfac
         return $this;
     }
 
+    public function loadFromPassage($passage) {
+        $postes = $passage->getPostes();
+        if(!$postes) {
+            return;
+        }
+        foreach($postes as $key => $poste) {
+            $postes[$key]['pourcentage_conso'] = null;
+            $postes[$key]['anomalies'] = [];
+            $postes[$key]['statut'] = "A_FAIRE";
+        }
+        $this->setPostes($postes);
+    }
+
+    /*public function getHistory($poste) {
+        $poste->history = [];
+
+        if($poste->pourcentage_conso !== null) {
+            $poste->history[] = $this->createHistoryItem($this->dateDebut(), "CONSOMMATION", "Relevé de niveau de consommation : ".$poste->pourcentage_conso);
+        }
+
+        if($poste->pourcentage_conso !== null) {
+            //$poste->history[] = $this->createHistoryItem($this->dateDebut(), "ANOMALIE", "Anomalie signalé : ");
+        }
+    }
+
+    protected function createHistoryItem($date, $statut, $libelle) {
+        $history = new stdClass();
+        $history->date = $date;
+        $history->statut = $statut;
+        $history->libelle = $libelle;
+        return $history;
+    }*/
+
     /**
      * Get postes
      *
