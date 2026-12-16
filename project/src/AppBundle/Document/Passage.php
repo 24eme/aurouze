@@ -1317,7 +1317,17 @@ class Passage implements DocumentEtablissementInterface, DocumentSocieteInterfac
      * @return self
      */
     public function setPostes($postes) {
+        foreach($postes as $keyPoste => $poste) {
+            $anomalies = [];
+            foreach($poste['anomalies'] as $key => $anomalie) {
+                if($anomalie['checked']) {
+                    $anomalies[$key] = $anomalie;
+                }
+            }
+            $postes[$keyPoste]['anomalies'] = $anomalies;
+        }
         $this->postes = $postes;
+
         return $this;
     }
 
