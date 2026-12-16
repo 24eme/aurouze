@@ -505,6 +505,7 @@ class TourneeController extends Controller {
             'adresse' => $currentPassage->getEtablissement()->getAdresseComplete(),
             'nomenclature' => $currentPassage->getContrat()->getNomenclature(),
             'postes'    => $currentPassage->getPostes(),
+            'url'           => $this->generateUrl('tournee_technicien', array('technicien' => $currentPassage->getTechniciensIds()[0], 'date' => $currentPassage->getDateDebut()->format('Y-m-d')), true).'#visualisation_'.$passageId,
         ]);
 
     }
