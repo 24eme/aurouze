@@ -431,7 +431,9 @@ class TourneeController extends Controller {
 
             foreach ($datasPlan[0]['etages'] as $datasEtage) {
                 $etageImage = new Attachement();
-                $etageImage->setBase64($datasEtage["image"]);
+                if(isset($datasEtage["image"])) {
+                    $etageImage->setBase64($datasEtage["image"]);
+                }
                 $dm->persist($etageImage);
                 $plan->addEtage($etageImage, $datasEtage);
             }

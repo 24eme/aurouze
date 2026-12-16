@@ -826,6 +826,9 @@ class Passage implements DocumentEtablissementInterface, DocumentSocieteInterfac
                 $previousPassage = $passageEtb;
             }
         }
+        if($founded && $previousPassage) {
+            return $previousPassage;
+        }
         return null;
     }
 
@@ -1317,7 +1320,7 @@ class Passage implements DocumentEtablissementInterface, DocumentSocieteInterfac
      * @return self
      */
     public function setPostes($postes) {
-        foreach($postes as $keyPoste => $poste) {
+        /*foreach($postes as $keyPoste => $poste) {
             $anomalies = [];
             foreach($poste['anomalies'] as $key => $anomalie) {
                 if($anomalie['checked']) {
@@ -1325,7 +1328,7 @@ class Passage implements DocumentEtablissementInterface, DocumentSocieteInterfac
                 }
             }
             $postes[$keyPoste]['anomalies'] = $anomalies;
-        }
+        }*/
         $this->postes = $postes;
 
         return $this;
