@@ -142,5 +142,61 @@
   </table>
 </div>
 {% endfor %}
+
+<div style="page-break-before: always; clear: both;">
+<h3>Statistiques</h3>
+<h4>Consommation actuelle</h4>
+<div style="height: 500px; width: 100%;">
+<canvas id="chart_polar"></canvas>
+</div>
+<h4>Évolution de la consommation</h4>
+<div style="height: 500px; width: 100%;">
+<canvas id="chart_line"></canvas>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function(e) {
+      const ctxChart = document.getElementById('chart_polar');
+      new Chart('chart_polar', {
+        type: 'polarArea',
+        data: {
+          labels: ['Remise (RDC)', 'Cuisine (RDC)', 'Toilettes (1er étage)'],
+          datasets: [{
+            label: '% de consommation',
+            data: [50, 30, 100],
+          }]
+        },
+        options: {
+        }
+      });
+
+      const ctxLine = document.getElementById('chart_line');
+      new Chart('chart_line', {
+        type: 'line',
+        data: {
+          labels: ['Juin', 'Juil', 'Août', 'Sept', 'Oct', 'Nov', 'Déc'],
+          datasets: [
+            {
+            label: 'Remise (RDC)',
+            data: [50, 30, 100, 90, 30, 10, 0],
+            },
+            {
+            label: 'Cuisine (RDC)',
+            data: [100, 80, 50, 70, 30, 40, 20],
+            },
+            {
+            label: 'Toilettes (1er étage)',
+            data: [0, 0, 0, 10, 30, 60, 80],
+            }
+            ]
+        },
+        options: {
+        }
+      });
+    });
+</script>
 {% endif %}
+
 {% endblock %}
