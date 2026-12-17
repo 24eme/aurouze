@@ -143,7 +143,7 @@
 </div>
 {% endfor %}
 
-<div style="page-break-before: always; clear: both;">
+<div style="page-break-before: always; clear: both; margin-top: 20px; border-top: 1px dotted #000;">
 <h3>Statistiques</h3>
 <h4>Consommation actuelle</h4>
 <div style="height: 500px; width: 100%;">
@@ -152,6 +152,7 @@
 <h4>Évolution de la consommation</h4>
 <div style="height: 500px; width: 100%;">
 <canvas id="chart_line"></canvas>
+<img id="some-image-tag" style="height: 500px; width: 100%;"  src="" />
 </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -173,7 +174,7 @@
       });
 
       const ctxLine = document.getElementById('chart_line');
-      new Chart('chart_line', {
+      const chartLine = new Chart('chart_line', {
         type: 'line',
         data: {
           labels: ['Juin', 'Juil', 'Août', 'Sept', 'Oct', 'Nov', 'Déc'],
@@ -193,8 +194,14 @@
             ]
         },
         options: {
+            animation: {
+      onComplete: function () {
+        document.getElementById('some-image-tag').src = chartLine.toBase64Image();
+      }
+    }
         }
       });
+
     });
 </script>
 {% endif %}
