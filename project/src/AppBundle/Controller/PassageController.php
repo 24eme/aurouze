@@ -587,7 +587,7 @@ class PassageController extends Controller
 
         if( !$rapportVisitePdf->pdfs){
             return new Response(
-                $this->get('knp_snappy.pdf')->getOutputFromHtml($rapportVisitePdf->html, $this->getPdfGenerationOptions()), 200, array(
+                $this->get('knp_snappy.pdf')->getOutputFromHtml($rapportVisitePdf->html, ['javascript-delay' => 10000], $this->getPdfGenerationOptions()), 200, array(
                     'Content-Type' => 'application/pdf',
                     'Content-Disposition' => 'attachment; filename="' . $rapportVisitePdf->filename . '"'
                 )
