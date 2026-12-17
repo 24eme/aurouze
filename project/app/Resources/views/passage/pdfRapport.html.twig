@@ -108,30 +108,13 @@
       {% endif %}
   </div>
 
-{% if (passage.postes) %}
+{% if (passage.postes and plan) %}
+{% for etageKey, etage in plan.etages %}
 <div style="page-break-before: always;">
-      <h3>Traçabilité</h3>
+      <h3>Traçabilité {{ etage.label }} </h3>
+      <iframe class="pull-right" src="/planitor/{{ passage.id }}/etage/{{ etageKey }}" style="width: 29%; height: 500px;"></iframe>
 
-      <!-- <table style="border: 0.2px black solid; border-collapse: collapse; font-size: 10px; width: 600px; font-weight: 800;">
-        <thead>
-          <tr>
-            <th style="border: 0.2px black solid; border-collapse: collapse; text-align: center; font-weight: bold; background-color:  #add8e6;">CONTRÔLE DU DISPOSITIF DE PREVENTION</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr style="border: 0.2px black solid; border-collapse: collapse;">
-              <td>CLIENT : </td>
-          </tr>
-          <tr>
-            <td style="border: 0.2px black solid; border-collapse: collapse;">ADRESSE : </td>
-          </tr>
-          <tr>
-              <td style="border: 0.2px black solid; border-collapse: collapse;">DATE : { datePassage } </td>
-          </tr>
-        </tbody>
-      </table> -->
-
-  <table class="table table-bordered">
+  <table class="table table-bordered" style="width: 70%;">
     <thead>
       <tr>
         <th>Etage</th>
@@ -144,6 +127,7 @@
     </thead>
     <tbody>
         {% for poste in passage.postes %}
+        {% if poste.etage == etage.label %}
         <tr>
             <td>{{ poste.etage }}</td>
             <td>{{ poste.zone }}</td>
@@ -152,11 +136,11 @@
             <td class="text-right">{{ poste.pourcentage_conso }} {% if poste.pourcentage_conso is not null %}%{% endif %}</td>
             <td>{{ poste.anomalies | join(",") }}</td>
         </tr>
+        {% endif %}
         {% endfor %}
     </tbody>
   </table>
-
-
 </div>
+{% endfor %}
 {% endif %}
 {% endblock %}

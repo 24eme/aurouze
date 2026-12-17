@@ -866,12 +866,16 @@ class PassageController extends Controller
                 $images[] = $attachement->getBase64Src();
             }
         }
+
+        $plan = $this->get('plan.manager')->getLastPlan($passage->getEtablissement()->getId());
+
         $createRapportVisitePdf->html = $this->renderView('passage/pdfRapport.html.twig', array(
             'passage' => $passage,
             'parameters' => $fm->getParameters(),
             'pm' => $pm,
             'prestationArray' => $prestationArray,
-            'images' => $images
+            'images' => $images,
+            'plan' => $plan,
         ));
 
         $createRapportVisitePdf->pdfs = $pdfs;
