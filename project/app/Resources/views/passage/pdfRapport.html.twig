@@ -110,9 +110,9 @@
 
 {% if (passage.postes and plan) %}
 {% for etageKey, etage in plan.etages %}
-<div style="page-break-before: always;">
+<div style="page-break-before: always; border-top: 1px dotted #000; margin-top: 20px;">
       <h3>Traçabilité {{ etage.label }} </h3>
-      <iframe class="pull-right" src="/planitor/{{ passage.id }}/etage/{{ etageKey }}" style="width: 29%; height: 500px;"></iframe>
+      <!-- <iframe class="pull-right" src="/planitor/{{ passage.id }}/etage/{{ etageKey }}" style="width: 29%; height: 500px;"></iframe> -->
 
   <table class="table table-bordered" style="width: 70%;">
     <thead>
@@ -145,10 +145,6 @@
 
 <div style="page-break-before: always; clear: both; margin-top: 20px; border-top: 1px dotted #000;">
 <h3>Statistiques</h3>
-<h4>Consommation actuelle</h4>
-<div style="height: 500px; width: 100%;">
-<canvas id="chart_polar"></canvas>
-</div>
 <h4>Évolution de la consommation</h4>
 <div style="height: 500px; width: 100%;">
 <canvas id="chart_line"></canvas>
@@ -159,19 +155,19 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function(e) {
-      const ctxChart = document.getElementById('chart_polar');
-      new Chart('chart_polar', {
-        type: 'polarArea',
-        data: {
-          labels: ['Remise (RDC)', 'Cuisine (RDC)', 'Toilettes (1er étage)'],
-          datasets: [{
-            label: '% de consommation',
-            data: [50, 30, 100],
-          }]
-        },
-        options: {
-        }
-      });
+      // const ctxChart = document.getElementById('chart_polar');
+      // new Chart('chart_polar', {
+      //   type: 'polarArea',
+      //   data: {
+      //     labels: ['Remise (RDC)', 'Cuisine (RDC)', 'Toilettes (1er étage)'],
+      //     datasets: [{
+      //       label: '% de consommation',
+      //       data: [50, 30, 100],
+      //     }]
+      //   },
+      //   options: {
+      //   }
+      // });
 
       const ctxLine = document.getElementById('chart_line');
       const chartLine = new Chart('chart_line', {
@@ -194,11 +190,7 @@
             ]
         },
         options: {
-            animation: {
-      onComplete: function () {
-        document.getElementById('some-image-tag').src = chartLine.toBase64Image();
-      }
-    }
+        }
         }
       });
 
