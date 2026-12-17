@@ -630,7 +630,7 @@ class PassageController extends Controller
     public function transmissionEmailAction(Request $request, Passage $passage) {
 
         $rapportVisitePdf = $this->createRapportVisitePdf($passage);
-        if ($request->get('output') == 'html') {
+        if (true && $request->get('output') == 'html') {
 
             return new Response($rapportVisitePdf->html, 200);
         }
